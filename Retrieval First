@@ -1,0 +1,246 @@
+<!-- this script requires an Internet connection. Click the speak button to see if you match the voice  -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Retrieval-First English Practice (UK)</title>
+
+<style>
+body {
+    background:#121212;
+    color:#e0e0e0;
+    font-family:Segoe UI, Arial, sans-serif;
+}
+.container {
+    max-width:720px;
+    margin:40px auto;
+    padding:30px;
+    background:#1e1e1e;
+    border-radius:8px;
+    text-align:center;
+}
+.prompt {
+    font-size:26px;
+    margin:25px 0;
+    visibility:hidden;
+}
+button {
+    background:#2a2a2a;
+    color:#e0e0e0;
+    border:1px solid #444;
+    padding:8px 14px;
+    margin:6px;
+    cursor:pointer;
+}
+button:hover { background:#3a3a3a; }
+.correct { color:#7CFC98; }
+.incorrect { color:#FF7A7A; }
+.spoken { font-style:italic; color:#bbb; margin-top:6px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Retrieval-First English Practice</h2>
+
+<div id="prompt" class="prompt"></div>
+<div id="status"></div>
+<div id="spoken" class="spoken"></div>
+
+<div>
+    <button onclick="speakText()">Listen</button>
+    <button onclick="startRecognition()">Speak</button>
+    <button onclick="reveal()">Reveal</button>
+</div>
+
+<div>
+    <button onclick="first()">First</button>
+    <button onclick="prev()">Previous</button>
+    <button onclick="next()">Next</button>
+    <button onclick="last()">Last</button>
+    <button onclick="random()">Random</button>
+</div>
+
+</div>
+
+<script>
+/* ======================
+   CONTENT
+====================== */
+const items = [
+    "Please review the report before Thursday.",
+    "I will revise the draft this evening.",
+    "The client requires a revised version.",
+    "Please verify the delivery address.",
+    "I will arrange a virtual meeting.",
+    "I would like to check in for my flight.",
+    "I have a connecting flight in London.",
+    "I need to declare these items at customs.",
+    "The room rate includes breakfast.",
+    "Could you recommend a local restaurant?",
+	 "Update the software.",
+    "Schedule a meeting.",
+    "I will follow up.",
+    "This needs approval.",
+    "We are on track.",
+    "Let us move forward.",
+  "I will check and confirm.",
+    "Thank you for your time.",
+    "We will discuss this later.",
+ 	"Please review the report before Thursday.",
+   "I will revise the draft this evening.",
+    "The client requires a revised version.",
+    "We need to resolve this issue quickly.",
+    "Please verify the delivery address.",
+    "I will follow the agreed process.",
+    "The results were delivered late.",
+    "We are working on several priorities.",
+    "Could you clarify the requirements",
+    "This approval is required by Friday.",
+    "I will arrange a virtual meeting.",
+    "The server response was very slow.",
+    "Please confirm the final version.",
+    "We should avoid unnecessary delays.",
+    "The schedule has been revised again.",
+    "I will review and respond shortly.",
+    "The project is moving in the right direction.",
+    "Please provide relevant information.",
+    "We will proceed after verification.",
+    "This solution delivers real value.",
+	    "I would like to check in for my flight.",
+    "May I see your passport and visa, please",
+    "I have a connecting flight in London.",
+    "Could you confirm the boarding gate?",
+    "My luggage was delayed during transit.",
+    "I need to declare these items at customs.",
+    "The flight was cancelled due to weather.",
+    "Please notify me if the schedule changes.",
+    "I would like to reserve a window seat.",
+    "Is there a delay in the departure time?",
+    "I have a hotel reservation under my name.",
+    "Could I have a receipt for this stay",
+    "The room rate includes breakfast.",
+    "I would like to request a late checkout.",
+    "Is there reliable internet access?",
+    "Please arrange airport transportation.",
+    "The elevator is not working properly.",
+    "I need directions to the nearest station.",
+    "Could you recommend a local restaurant",
+    "I will return on the following Thursday."
+];
+
+/* ======================
+   STATE
+====================== */
+let index = 0;
+let recognition = null;
+let britishVoice = null;
+
+/* ======================
+   VOICE INITIALIZATION
+====================== */
+function initVoices() {
+    const voices = speechSynthesis.getVoices();
+    britishVoice = voices.find(v => v.lang === "en-GB") || null;
+}
+
+speechSynthesis.onvoiceschanged = initVoices;
+initVoices();
+
+/* ======================
+   HELPERS
+====================== */
+function normalize(t) {
+    return t.toLowerCase().replace(/[^\w\s]/g, "").trim();
+}
+
+function loadItem() {
+    document.getElementById("prompt").textContent = items[index];
+    document.getElementById("prompt").style.visibility = "hidden";
+    document.getElementById("status").textContent = "";
+    document.getElementById("spoken").textContent = "";
+}
+
+/* ======================
+   TTS (REFRESH SAFE)
+====================== */
+function speakText() {
+    speechSynthesis.cancel();   // clears stalled queues
+
+    const u = new SpeechSynthesisUtterance(items[index]);
+    u.lang = "en-GB";
+    if (britishVoice) u.voice = britishVoice;
+    u.rate = 0.90;
+
+    speechSynthesis.speak(u);
+}
+
+/* ======================
+   SPEECH RECOGNITION
+====================== */
+function startRecognition() {
+    if (!window.webkitSpeechRecognition) {
+        alert("Speech recognition not supported.");
+        return;
+    }
+
+    if (recognition) {
+        recognition.abort();
+        recognition = null;
+    }
+
+    recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-GB";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = e => {
+        const said = e.results[0][0].transcript;
+        checkAnswer(said);
+    };
+
+    recognition.onerror = () => {
+        recognition.abort();
+        recognition = null;
+    };
+
+    recognition.start();
+}
+
+/* ======================
+   CHECK ANSWER
+====================== */
+function checkAnswer(said) {
+    document.getElementById("spoken").textContent =
+        "You said: " + said;
+
+    if (normalize(said) === normalize(items[index])) {
+        document.getElementById("status").textContent = "Correct";
+        document.getElementById("status").className = "correct";
+        reveal();
+    } else {
+        document.getElementById("status").textContent = "Not quite";
+        document.getElementById("status").className = "incorrect";
+    }
+}
+
+/* ======================
+   NAVIGATION
+====================== */
+function reveal() {
+    document.getElementById("prompt").style.visibility = "visible";
+}
+function first(){ index=0; loadItem(); }
+function last(){ index=items.length-1; loadItem(); }
+function next(){ index=(index+1)%items.length; loadItem(); }
+function prev(){ index=(index-1+items.length)%items.length; loadItem(); }
+function random(){ index=Math.floor(Math.random()*items.length); loadItem(); }
+
+/* ======================
+   INIT
+====================== */
+window.onload = loadItem;
+</script>
+</body>
+</html>
