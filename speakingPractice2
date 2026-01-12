@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technology</title>
+<style>
+  body {
+    background-color: #121212;
+    color: #e0e0e0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  
+.chinese-text {
+  font-size: 34px;
+  font-weight: 300;
+  font-family:
+    "Noto Sans TC",
+    "PingFang TC",
+    "Microsoft JhengHei",
+    "Heiti TC",
+    sans-serif;
+}
+
+  .card {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    padding: 30px;
+    margin: 20px;
+    width: 90%;
+    max-width: 600px;
+	 font-size: 16px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+  }
+
+  button {
+    background-color: #2e2e2e;
+    color: #e0e0e0;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    margin: 5px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  button:hover {
+    background-color: #444;
+  }
+
+ #result {
+  font-size: 22px;
+  font-weight: 300;
+  font-family:
+    "Noto Sans TC",
+    "PingFang TC",
+    "Microsoft JhengHei",
+    "Heiti TC",
+    sans-serif;
+}
+
+
+  #score {
+    margin-top: 10px;
+  }
+
+  #savedWordsContainer {
+    margin-top: 30px;
+    width: 90%;
+    max-width: 600px;
+    background-color: #1a1a1a;
+    padding: 15px;
+    border-radius: 10px;
+  }
+
+  .saved-word {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+  }
+
+  .saved-word button {
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+
+  h2#word {
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>English Career  Speaking/Listening Practice</h1>
+
+<div class="card">
+  <h2 id="word" onclick="showTranslation()">Loading...</h2>
+  <button onclick="listenWord()">Listen</button>
+  <button onclick="speakWord()">Speak</button>
+  <button onclick="saveForLater()">Save for Later</button>
+  <div id="result"></div>
+  <div id="score">Score: 0</div>
+</div>
+
+<div>
+  <button onclick="firstWord()">First</button>
+  <button onclick="prevWord()">Previous</button>
+  <button onclick="nextWord()">Next</button>
+  <button onclick="lastWord()">Last</button>
+  <button onclick="randomWord()">Random</button>
+</div>
+
+<h3>Saved Words</h3>
+<div id="savedWordsContainer"></div>
+
+<script>
+// Words and Chinese translations
+const words = [
+ "login",
+  "log out",
+  "password",
+  "software",
+  "hardware",
+  "update",
+  "download",
+  "upload",
+  "system",
+  "email attachment",
+   "open a file",
+  "save a file",
+  "print a document",
+  "shared folder",
+  "meeting link",
+  "video call",
+  "internet connection",
+  "technical problem",
+  "restart the computer",
+  "office equipment",
+   "please log in",
+  "please log out",
+  "please enter your password",
+  "please install the software",
+  "please check the hardware",
+  "please update the system",
+  "please download the file",
+  "please upload the file",
+  "please check the system",
+  "please open the email attachment",
+  "please open the file",
+  "please save the file",
+  "please print the document",
+  "please open the shared folder",
+  "please click the meeting link",
+  "please join the video call",
+  "please check the internet connection",
+  "please report the technical problem",
+  "please restart the computer",
+  "please check the office equipment",
+  "we work with US companies",
+  "the company has US partners",
+  "we sell products to the US",
+  "we buy technology from the US",
+  "the market is changing",
+  "we need new suppliers",
+  "this is a business decision",
+  "the company is growing overseas",
+  "we invest in new technology",
+  "the team works with US clients",
+  "we follow international rules",
+  "the company plans long term",
+  "this helps reduce risk",
+  "we move some production",
+  "the focus is on technology",
+  "US companies",
+  "US partners",
+  "US clients",
+  "new suppliers",
+  "new technology",
+  "international rules",
+  "business decision",
+  "long term plan",
+  "reduce risk",
+  "the market",
+  "overseas growth",
+  "sell products",
+  "buy technology",
+  "move production",
+  "technology focus",
+  
+  
+];
+
+const businessTranslations = {
+  "log in": "登入",
+  "log out": "登出",
+  "password": "密碼",
+  "software": "軟體",
+  "hardware": "硬體",
+  "update": "更新",
+  "download": "下載",
+  "upload": "上傳",
+  "system": "系統",
+  "email attachment": "電子郵件附件",
+   "please log in": "請登入",
+  "please log out": "請登出",
+  "please enter your password": "請輸入密碼",
+  "please install the software": "請安裝軟體",
+  "please check the hardware": "請檢查硬體",
+  "please update the system": "請更新系統",
+  "please download the file": "請下載檔案",
+  "please upload the file": "請上傳檔案",
+  "please check the system": "請檢查系統",
+  "please open the email attachment": "請開啟電子郵件附件",
+  "please open the file": "請開啟檔案",
+  "please save the file": "請儲存檔案",
+  "please print the document": "請列印文件",
+  "please open the shared folder": "請開啟共用資料夾",
+  "please click the meeting link": "請點擊會議連結",
+  "please join the video call": "請加入視訊通話",
+  "please check the internet connection": "請檢查網路連線",
+  "please report the technical problem": "請回報技術問題",
+  "please restart the computer": "請重新啟動電腦",
+  "please check the office equipment": "請檢查辦公設備",
+   "we work with US companies": "我們與美國公司合作",
+  "the company has US partners": "公司有美國夥伴",
+  "we sell products to the US": "我們將產品銷售到美國",
+  "we buy technology from the US": "我們從美國購買技術",
+  "the market is changing": "市場正在改變",
+  "we need new suppliers": "我們需要新的供應商",
+  "this is a business decision": "這是一項商業決策",
+  "the company is growing overseas": "公司正在海外成長",
+  "we invest in new technology": "我們投資新技術",
+  "the team works with US clients": "團隊與美國客戶合作",
+  "we follow international rules": "我們遵守國際規範",
+  "the company plans long term": "公司進行長期規劃",
+  "this helps reduce risk": "這有助於降低風險",
+  "we move some production": "我們轉移部分生產",
+  "the focus is on technology": "重點在於技術",
+   "US companies": "美國公司",
+  "US partners": "美國夥伴",
+  "US clients": "美國客戶",
+  "new suppliers": "新的供應商",
+  "new technology": "新技術",
+  "international rules": "國際規範",
+  "business decision": "商業決策",
+  "long term plan": "長期規劃",
+  "reduce risk": "降低風險",
+  "the market": "市場",
+  "overseas growth": "海外成長",
+  "sell products": "銷售產品",
+  "buy technology": "購買技術",
+  "move production": "轉移生產",
+  "technology focus": "技術重點",
+
+  
+  
+};
+
+let currentIndex = parseInt(localStorage.getItem('currentIndex')) || 0;
+let score = parseInt(localStorage.getItem('score')) || 0;
+let savedWords = JSON.parse(localStorage.getItem('savedWords')) || [];
+let voices = [];
+
+// Populate voices
+speechSynthesis.onvoiceschanged = () => {
+  voices = speechSynthesis.getVoices();
+};
+
+function updateScore() {
+  document.getElementById('score').textContent = `Score: ${score}`;
+}
+
+function updateSavedWordsList() {
+  const container = document.getElementById('savedWordsContainer');
+  container.innerHTML = '';
+
+  savedWords.forEach((word, index) => {
+    const div = document.createElement('div');
+    div.className = 'saved-word';
+
+    div.innerHTML = `
+      <span 
+        style="cursor:pointer"
+        onclick="speakSavedWord('${word.replace(/'/g, "\\'")}')">
+        ${word}
+      </span>
+      <button onclick="removeSavedWord(${index})">Remove</button>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+
+function showWord() {
+  document.getElementById('word').textContent = words[currentIndex];
+  document.getElementById('result').textContent = '';
+  localStorage.setItem('currentIndex', currentIndex);
+  localStorage.setItem('score', score);
+  localStorage.setItem('savedWords', JSON.stringify(savedWords));
+  updateScore();
+  updateSavedWordsList();
+}
+
+// Navigation
+function firstWord() { currentIndex = 0; showWord(); }
+function lastWord() { currentIndex = words.length - 1; showWord(); }
+function nextWord() { currentIndex = (currentIndex + 1) % words.length; showWord(); }
+function prevWord() { currentIndex = (currentIndex - 1 + words.length) % words.length; showWord(); }
+function randomWord() { currentIndex = Math.floor(Math.random() * words.length); showWord(); }
+
+// Speech synthesis
+function listenWord() {
+  const currentWord = document.getElementById('word').textContent;
+  const utterance = new SpeechSynthesisUtterance(currentWord);
+  utterance.lang = 'en-GB';
+  const britishVoice = voices.find(v => v.lang.includes('en-GB')) || voices[0];
+  if (britishVoice) utterance.voice = britishVoice;
+  speechSynthesis.speak(utterance);
+}
+
+// Speech recognition
+function speakWord() {
+  const currentWord = document.getElementById('word').textContent;
+  const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = 'en-GB';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.start();
+  recognition.onresult = (event) => {
+    const spoken = event.results[0][0].transcript.toLowerCase().trim();
+    const target = currentWord.toLowerCase().trim();
+    const resultDiv = document.getElementById('result');
+    if (spoken === target) {
+      resultDiv.textContent = 'Correct!';
+      resultDiv.style.color = '#4caf50';
+      score++;
+      localStorage.setItem('score', score);
+    } else {
+      resultDiv.textContent = `You said: "${spoken}"`;
+      resultDiv.style.color = '#ff5252';
+    }
+    updateScore();
+  };
+
+  recognition.onerror = (event) => {
+    document.getElementById('result').textContent = 'Error: ' + event.error;
+  };
+}
+
+// Save/remove words
+function saveForLater() {
+  const currentWord = document.getElementById('word').textContent;
+  if (!savedWords.includes(currentWord)) {
+    savedWords.push(currentWord);
+    localStorage.setItem('savedWords', JSON.stringify(savedWords));
+    updateSavedWordsList();
+  }
+}
+
+function removeSavedWord(index) {
+  savedWords.splice(index, 1);
+  localStorage.setItem('savedWords', JSON.stringify(savedWords));
+  updateSavedWordsList();
+}
+
+// Show Chinese translation
+function showTranslation() {
+  const currentWord = document.getElementById('word').textContent;
+  const translation = businessTranslations[currentWord] || "沒有翻譯";
+  const resultDiv = document.getElementById('result');
+ resultDiv.innerHTML = `
+  <span class="chinese-text">${translation}</span>
+`;
+
+  resultDiv.style.color = '#ffd700';
+}
+
+// Initialize
+showWord();
+</script>
+<script>
+function speakSavedWord(word) {
+  const utterance = new SpeechSynthesisUtterance(word);
+  utterance.lang = 'en-GB';
+  const britishVoice = voices.find(v => v.lang.includes('en-GB'));
+  if (britishVoice) utterance.voice = britishVoice;
+  speechSynthesis.speak(utterance);
+}
+</script>
+
+
+</body>
+</html>
