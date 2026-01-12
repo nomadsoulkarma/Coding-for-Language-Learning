@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Pronunciation Practice</title>
+<style>
+  body {
+    background-color: #121212;
+    color: #e0e0e0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .card {
+    background-color: #1e1e1e;
+    border-radius: 12px;
+    padding: 30px;
+    margin: 20px;
+    width: 90%;
+    max-width: 600px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+  }
+
+  button {
+    background-color: #2e2e2e;
+    color: #e0e0e0;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    margin: 5px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  button:hover {
+    background-color: #444;
+  }
+
+  #result {
+    margin-top: 15px;
+    font-weight: bold;
+  }
+
+  #score {
+    margin-top: 10px;
+  }
+
+  #savedWordsContainer {
+    margin-top: 30px;
+    width: 90%;
+    max-width: 600px;
+    background-color: #1a1a1a;
+    padding: 15px;
+    border-radius: 10px;
+  }
+
+  .saved-word {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+  }
+
+  .saved-word button {
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+
+  h2#word {
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>English Pronunciation Practice</h1>
+
+<div class="card">
+  <h2 id="word" onclick="showTranslation()">Loading...</h2>
+  <button onclick="listenWord()">Listen</button>
+  <button onclick="speakWord()">Speak</button>
+  <button onclick="saveForLater()">Save for Later</button>
+  <div id="result"></div>
+  <div id="score">Score: 0</div>
+</div>
+
+<div>
+  <button onclick="firstWord()">First</button>
+  <button onclick="prevWord()">Previous</button>
+  <button onclick="nextWord()">Next</button>
+  <button onclick="lastWord()">Last</button>
+  <button onclick="randomWord()">Random</button>
+</div>
+
+<h3>Saved Words</h3>
+<div id="savedWordsContainer"></div>
+
+<script>
+// Words and Chinese translations
+const words = [
+  "entrepreneur",
+  "subsidiary",
+  "liability",
+  "equity",
+  "remuneration",
+  "conglomerate",
+  "fiduciary",
+  "procurement",
+  "sustainability",
+  "bureaucracy",
+  "intangible",
+  "depreciable",
+  "stakeholder",
+  "leverage",
+  "paradigm",
+  "diversification",
+  "accountability",
+  "remuneration package",
+  "balance sheet",
+  "profit margin",
+  "cash flow",
+  "corporate governance",
+  "return on investment",
+  "intellectual property",
+  "strategic partnership",
+  "risk assessment",
+  "financial forecast",
+  "market segmentation",
+  "mergers and acquisitions",
+  "supply chain management",
+  "cost-benefit analysis",
+  "competitive advantage",
+  "stakeholder engagement",
+  "performance appraisal",
+  "organizational restructuring",
+  "corporate social responsibility",
+  "market penetration strategy",
+  "human capital development",
+   "company",
+  "office",
+  "employee",
+  "manager",
+  "meeting",
+  "client",
+  "product",
+  "service",
+  "team",
+  "project",
+  "budget",
+  "report",
+  "schedule",
+  "plan",
+  "profit",
+  "sale",
+  "invoice",
+  "contract",
+  "email",
+  "deadline",
+  "conference",
+  "department",
+  "task",
+  "promotion",
+  "salary",
+  "customer",
+  "order",
+  "supplier",
+  "presentation",
+  "goal",
+  "market",
+  "strategy",
+  "training",
+  "performance",
+  "feedback",
+  "revenue",
+  "policy",
+  "procedure",
+  "decision",
+  "leadership"
+];
+
+const businessTranslations = {
+  "entrepreneur": "企業家",
+  "subsidiary": "子公司",
+  "liability": "負債",
+  "equity": "股本",
+  "remuneration": "報酬",
+  "conglomerate": "企業集團",
+  "fiduciary": "受託人",
+  "procurement": "採購",
+  "sustainability": "可持續性",
+  "bureaucracy": "官僚體系",
+  "intangible": "無形資產",
+  "depreciable": "可折舊的",
+  "stakeholder": "利益相關者",
+  "leverage": "槓桿",
+  "paradigm": "範例",
+  "diversification": "多元化",
+  "accountability": "問責制",
+  "remuneration package": "薪酬方案",
+  "balance sheet": "資產負債表",
+  "profit margin": "利潤率",
+  "cash flow": "現金流",
+  "corporate governance": "公司治理",
+  "return on investment": "投資回報率",
+  "intellectual property": "智慧財產權",
+  "strategic partnership": "策略合作夥伴",
+  "risk assessment": "風險評估",
+  "financial forecast": "財務預測",
+  "market segmentation": "市場細分",
+  "mergers and acquisitions": "併購",
+  "supply chain management": "供應鏈管理",
+  "cost-benefit analysis": "成本效益分析",
+  "competitive advantage": "競爭優勢",
+  "stakeholder engagement": "利益相關者參與",
+  "performance appraisal": "績效評估",
+  "organizational restructuring": "組織重整",
+  "corporate social responsibility": "企業社會責任",
+  "market penetration strategy": "市場滲透策略",
+  "human capital development": "人力資本發展",
+   "company": "公司",
+  "office": "辦公室",
+  "employee": "員工",
+  "manager": "經理",
+  "meeting": "會議",
+  "client": "客戶",
+  "product": "產品",
+  "service": "服務",
+  "team": "團隊",
+  "project": "項目",
+  "budget": "預算",
+  "report": "報告",
+  "schedule": "時間表",
+  "plan": "計劃",
+  "profit": "利潤",
+  "sale": "銷售",
+  "invoice": "發票",
+  "contract": "合同",
+  "email": "電子郵件",
+  "deadline": "截止日期",
+  "conference": "會議",
+  "department": "部門",
+  "task": "任務",
+  "promotion": "晉升",
+  "salary": "薪水",
+  "customer": "顧客",
+  "order": "訂單",
+  "supplier": "供應商",
+  "presentation": "演示",
+  "goal": "目標",
+  "market": "市場",
+  "strategy": "策略",
+  "training": "培訓",
+  "performance": "績效",
+  "feedback": "反饋",
+  "revenue": "收入",
+  "policy": "政策",
+  "procedure": "程序",
+  "decision": "決策",
+  "leadership": "領導力"
+};
+
+let currentIndex = parseInt(localStorage.getItem('currentIndex')) || 0;
+let score = parseInt(localStorage.getItem('score')) || 0;
+let savedWords = JSON.parse(localStorage.getItem('savedWords')) || [];
+let voices = [];
+
+// Populate voices
+speechSynthesis.onvoiceschanged = () => {
+  voices = speechSynthesis.getVoices();
+};
+
+function updateScore() {
+  document.getElementById('score').textContent = `Score: ${score}`;
+}
+
+function updateSavedWordsList() {
+  const container = document.getElementById('savedWordsContainer');
+  container.innerHTML = '';
+  savedWords.forEach((word, index) => {
+    const div = document.createElement('div');
+    div.className = 'saved-word';
+    div.innerHTML = `<span>${word}</span> <button onclick="removeSavedWord(${index})">Remove</button>`;
+    container.appendChild(div);
+  });
+}
+
+function showWord() {
+  document.getElementById('word').textContent = words[currentIndex];
+  document.getElementById('result').textContent = '';
+  localStorage.setItem('currentIndex', currentIndex);
+  localStorage.setItem('score', score);
+  localStorage.setItem('savedWords', JSON.stringify(savedWords));
+  updateScore();
+  updateSavedWordsList();
+}
+
+// Navigation
+function firstWord() { currentIndex = 0; showWord(); }
+function lastWord() { currentIndex = words.length - 1; showWord(); }
+function nextWord() { currentIndex = (currentIndex + 1) % words.length; showWord(); }
+function prevWord() { currentIndex = (currentIndex - 1 + words.length) % words.length; showWord(); }
+function randomWord() { currentIndex = Math.floor(Math.random() * words.length); showWord(); }
+
+// Speech synthesis
+function listenWord() {
+  const currentWord = document.getElementById('word').textContent;
+  const utterance = new SpeechSynthesisUtterance(currentWord);
+  utterance.lang = 'en-GB';
+  const britishVoice = voices.find(v => v.lang.includes('en-GB')) || voices[0];
+  if (britishVoice) utterance.voice = britishVoice;
+  speechSynthesis.speak(utterance);
+}
+
+// Speech recognition
+function speakWord() {
+  const currentWord = document.getElementById('word').textContent;
+  const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = 'en-GB';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.start();
+  recognition.onresult = (event) => {
+    const spoken = event.results[0][0].transcript.toLowerCase().trim();
+    const target = currentWord.toLowerCase().trim();
+    const resultDiv = document.getElementById('result');
+    if (spoken === target) {
+      resultDiv.textContent = 'Correct!';
+      resultDiv.style.color = '#4caf50';
+      score++;
+      localStorage.setItem('score', score);
+    } else {
+      resultDiv.textContent = `You said: "${spoken}"`;
+      resultDiv.style.color = '#ff5252';
+    }
+    updateScore();
+  };
+
+  recognition.onerror = (event) => {
+    document.getElementById('result').textContent = 'Error: ' + event.error;
+  };
+}
+
+// Save/remove words
+function saveForLater() {
+  const currentWord = document.getElementById('word').textContent;
+  if (!savedWords.includes(currentWord)) {
+    savedWords.push(currentWord);
+    localStorage.setItem('savedWords', JSON.stringify(savedWords));
+    updateSavedWordsList();
+  }
+}
+
+function removeSavedWord(index) {
+  savedWords.splice(index, 1);
+  localStorage.setItem('savedWords', JSON.stringify(savedWords));
+  updateSavedWordsList();
+}
+
+// Show Chinese translation
+function showTranslation() {
+  const currentWord = document.getElementById('word').textContent;
+  const translation = businessTranslations[currentWord] || "沒有翻譯";
+  const resultDiv = document.getElementById('result');
+  resultDiv.textContent = `Chinese: ${translation}`;
+  resultDiv.style.color = '#ffd700';
+}
+
+// Initialize
+showWord();
+</script>
+
+</body>
+</html>
